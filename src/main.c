@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "bitboard.h"
+#include "display.h"
 
 // Program entry point
 int	main(void)
@@ -20,6 +20,7 @@ int	main(void)
 	board = init_board();
 	if (!board)
 		return (1);
+	print_board(board, 0);
 	free(board);
 	return (0);
 }
