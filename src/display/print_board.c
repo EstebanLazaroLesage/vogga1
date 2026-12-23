@@ -1,4 +1,5 @@
 #include "display.h"
+#include "rules.h"
 #include <stdio.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
@@ -76,10 +77,12 @@ static void	scroll_away(int rows)
 
 // Size of the display, used to center it in the terminal.
 // Width: 4 columns for the rank number + 8 squares.
-// Height: 8 ranks + file letters.
+// Height: 8 ranks + file letters + empty line + status line, plus BELOW_H lines
+// printed afterwards by game_loop ("Wrong move" and the move prompt).
 #define LABEL_W		4
 #define LAYOUT_W		(LABEL_W + 8 * SQ_W)
-#define LAYOUT_H		(8 * SQ_H + 1)
+#define LAYOUT_H		(8 * SQ_H + 1 + 2)
+#define BELOW_H		2
 
 // 1 if pixel (x, y) of the square is lit; row 0 is the top margin
 static int	sprite_px(const char **sprite, int y, int x)
@@ -121,6 +124,29 @@ static int	margin(int available, int used)
 	return ((available - used) / 2);
 }
 
+// status line: move number, side to move, check, checkmate or stalemate
+static void	print_status(t_bitboard *board, int mx)
+{
+	t_game_state	state;
+	const char		*text;
+	char			line[64];
+	int				black;
+
+	black = board->turn % 2;
+	state = game_state(board);
+	if (state == CHECKMATE)
+		text = black ? "Checkmate: white wins" : "Checkmate: black wins";
+	else if (state == STALEMATE)
+		text = "Stalemate: draw";
+	else if (in_check(board, black))
+		text = black ? "Black to move: check!" : "White to move: check!";
+	else
+		text = black ? "Black to move" : "White to move";
+	snprintf(line, sizeof(line), "Move %d  |  %s", board->turn / 2 + 1, text);
+	printf("\n%*s%s\n", mx + LABEL_W + margin(8 * SQ_W, strlen(line)), "",
+		line);
+}
+
 // (rank + file) even = dark square
 void	print_board(t_bitboard *board, int flipped)
 {
@@ -134,7 +160,7 @@ void	print_board(t_bitboard *board, int flipped)
 	term_size(&rows, &cols);
 	scroll_away(rows);
 	mx = margin(cols, LAYOUT_W);
-	for (int i = margin(rows, LAYOUT_H); i > 0; i--)
+	for (int i = margin(rows, LAYOUT_H + BELOW_H); i > 0; i--)
 		putchar('\n');
 	for (int row = 0; row < 8; row++)
 	{
@@ -163,5 +189,6 @@ void	print_board(t_bitboard *board, int flipped)
 		printf("%*s%c%*s", SQ_W / 2, "", flipped ? 'h' - col : 'a' + col,
 			SQ_W - SQ_W / 2 - 1, "");
 	printf("\n");
+	print_status(board, mx);
 	fflush(stdout);
 }
