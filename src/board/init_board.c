@@ -6,7 +6,7 @@
 /*   By: elazaro <esteban.lazaro-lesage@learner.42  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/23 09:07:58 by elazaro           #+#    #+#             */
-/*   Updated: 2026/12/23 09:34:11 by elazaro          ###   ########.fr       */
+/*   Updated: 2026/12/23 12:22:03 by elazaro          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,5 +33,13 @@ t_bitboard	*init_board(void)
 	bitboard->pieces[BQ] = 0x0800000000000000ULL;
 	bitboard->pieces[BK] = 0x1000000000000000ULL;
 	bitboard->pieces[BW] = 0xFFFF00000000FFFFULL;
+	bitboard->occupancy[WHITE] = 0x000000000000FFFFULL;
+	bitboard->occupancy[BLACK] = 0xFFFF000000000000ULL;
+	bitboard->turn = 0;
+	bitboard->en_passant = -1;
+	bitboard->white_castle.long_castle = 1;
+	bitboard->white_castle.castle = 1;
+	bitboard->black_castle.long_castle = 1;
+	bitboard->black_castle.castle = 1;
 	return (bitboard);
 }
